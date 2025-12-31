@@ -12,11 +12,33 @@ A simplified, high-level C middleware layer for Rockchip RK35xx series that abst
 
 ## Prerequisites & Dependencies
 
-To build and run this library, you need the following Rockchip libraries installed on your system:
+### 1. Install System Dependencies
+On your Rockchip board, install the required build tools and libraries:
+```bash
+sudo apt update
+sudo apt install git meson cmake pkg-config gcc libasound2-dev libdrm-dev ninja-build libv4l-dev -y
+```
 
-- **librockchip_mpp**: Media Process Platform for VůU.
-- **librga**: Rockchip Graphics 2D Accelerator.
-- **Linux Kernel**: With DMABUF and compatible DRM support (Standard on Rockchip RK35xx SDKs).
+### 2. Build and Install MPP (Media Process Platform)
+```bash
+mkdir -p ~/ffmpeg && cd ~/ffmpeg
+git clone https://github.com/HermanChen/mpp.git
+cd mpp
+mkdir -p build && cd build
+cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_TEST=OFF ..
+sudo make -j$(nproc)
+sudo make install
+```
+
+### 3. Build and Install RGA (Rockchip Graphics Accelerator)
+We recommend using the `jellyfin-rga` fork for better compatibility:
+```bash
+mkdir -p ~/ffmpeg && cd ~/ffmpeg
+git clone -b jellyfin-rga --depth=1 https://github.com/nyanmisaka/rk-mirrors.git rkrga
+meson setup rkrga rkrga_build --prefix=/usr --libdir=lib --buildtype=release -Dcpp_args=-fpermissive -Dlibdrm=false -Dlibrga_demo=false
+meson configure rkrga_build
+sudo ninja -C rkrga_build install
+```
 
 ## Building the Library
 
